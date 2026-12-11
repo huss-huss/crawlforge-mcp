@@ -1,0 +1,70 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "crawlforge-mcp"
+version = "0.1.0"
+description = "An MCP server that lets an AI assistant read web pages safely, built on CrawlForge."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Hussen Mohammed" }]
+requires-python = ">=3.12"
+keywords = ["mcp", "model-context-protocol", "web-scraping", "crawler", "claude"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Typing :: Typed",
+]
+dependencies = [
+    "crawlforge @ git+https://github.com/huss-huss/crawlforge@7644e2bcc7ddfee77fb06fa349ddea01f6c75106",
+    "cssselect>=1.2,<2",
+    "httpx>=0.27,<1",
+    "lxml>=5,<7",
+    "mcp>=2.3,<3",
+    "parsel>=1.9,<2",
+    "pydantic>=2.12,<3",
+]
+
+[project.urls]
+Repository = "https://github.com/huss-huss/crawlforge-mcp"
+
+[project.scripts]
+crawlforge-mcp = "crawlforge_mcp.server:main"
+
+[dependency-groups]
+dev = ["mypy>=1.11", "pytest>=8,<10", "pytest-asyncio>=0.24,<2", "ruff>=0.6,<1"]
+
+[tool.hatch.metadata]
+allow-direct-references = true
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/crawlforge_mcp"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
+
+[tool.mypy]
+strict = true
+plugins = ["pydantic.mypy"]
+files = ["src"]
+
+[[tool.mypy.overrides]]
+module = "lxml.*"  # ships no type hints
+ignore_missing_imports = true
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "ASYNC", "SIM", "RUF", "S"]
+# SIM905/SIM108: word lists and plain if/else read better here.
+ignore = ["SIM905", "SIM108", "ASYNC109"]  # ASYNC109: fetchers take an explicit timeout, as CrawlForge's Fetcher protocol requires
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S101", "S104"]
